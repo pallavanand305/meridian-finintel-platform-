@@ -1,0 +1,27 @@
+# Terraform variable overrides for the staging environment.
+# Sized between dev (cheap) and prod (HA) — good for load testing before go-live.
+#
+# How to apply:
+#   cd infra/terraform
+#   terraform init   -backend-config=environments/staging.backend.hcl
+#   terraform plan   -var-file=environments/staging.tfvars
+#   terraform apply  -var-file=environments/staging.tfvars
+
+aws_region          = "us-east-1"
+environment         = "staging"
+
+# Node group — single m6i.large is enough for staging load tests
+node_instance_types = ["m6i.large"]
+node_min_size       = 2
+node_max_size       = 6
+node_desired_size   = 3
+
+# Database — slightly larger than dev so you catch memory issues before prod
+db_instance_class   = "db.t4g.medium"
+redis_node_type     = "cache.t4g.medium"
+
+# TODO: replace with your real staging domain once DNS is set up
+domain_name         = "api.staging.meridian.example.com"
+
+# TODO: restrict to your VPN/office CIDR before first apply
+eks_public_access_cidrs = ["0.0.0.0/0"]

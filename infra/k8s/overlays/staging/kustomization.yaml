@@ -1,0 +1,50 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: meridian
+resources:
+  - ../../base
+patches:
+  # Staging runs 2 replicas of the critical path services — enough for load testing
+  - target: { kind: Deployment, name: api-gateway }
+    patch: |-
+      - op: replace
+        path: /spec/replicas
+        value: 2
+  - target: { kind: Deployment, name: query-service }
+    patch: |-
+      - op: replace
+        path: /spec/replicas
+        value: 2
+  - target: { kind: Deployment, name: control-plane }
+    patch: |-
+      - op: replace
+        path: /spec/replicas
+        value: 2
+  # Staging ingress uses the staging subdomain
+  # Run: python scripts/replace_domain.py --domain api.yourcompany.com
+  # to replace the placeholder below automatically.
+  - target: { kind: Ingress, name: meridian-api }
+    patch: |-
+      - op: replace
+        path: /spec/rules/0/host
+        value: api.staging.meridian.example.com
+      - op: replace
+        path: /spec/tls/0/hosts/0
+        value: api.staging.meridian.example.com
+# Images are updated by the CD pipeline (cd.yml) on each push to main.
+# Set these manually for a one-off staging deploy:
+images:
+  - name: meridian/api-gateway
+    newTag: staging
+  - name: meridian/query-service
+    newTag: staging
+  - name: meridian/ingestion-worker
+    newTag: staging
+  - name: meridian/control-plane
+    newTag: staging
+  - name: meridian/ml-inference
+    newTag: staging
+  - name: meridian/graph-builder
+    newTag: staging
+  - name: meridian/mcp-server
+    newTag: staging
