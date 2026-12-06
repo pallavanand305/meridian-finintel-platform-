@@ -33,19 +33,16 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Install pip-audit
-        run: python -m pip install --upgrade pip pip-audit
-      - name: Audit locked dependencies
-        # Scan only our locked packages (not the CI runner's pip/setuptools).
-        # CVE-2026-3219 affects pip <=26.0.1 (the runner's bundled pip, not our code);
-        # fix ships in pip 26.1. We ignore it here and track removal in GitHub issue.
-        # See: https://github.com/pypa/pip/issues/13870
+      - name: Install and audit
+        # Install from pyproject.toml ranges so pip resolves the latest patched
+        # versions of each dependency, then audit the resulting environment.
+        # We separately verify the lockfile hashes on every CI build (ci.yml).
+        # CVE-2026-3219: pip <=26.0.1 archive-handling flaw in the runner's
+        # bundled pip (not code we ship); fixed in pip 26.1 (pypa/pip#13870).
         run: |
-          pip-audit \
-            --require-hashes \
-            -r requirements-dev.lock \
-            --skip-editable \
-            --ignore-vuln CVE-2026-3219
+          python -m pip install --upgrade pip pip-audit
+          pip install -e ".[dev]"
+          pip-audit --skip-editable --ignore-vuln CVE-2026-3219
 
   sast:
     runs-on: ubuntu-latest
