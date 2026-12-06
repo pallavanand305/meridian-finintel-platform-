@@ -60,7 +60,7 @@ test suite runs fully in-process with deterministic in-memory adapters.
 ## Testing
 
 ```bash
-python -m pytest              # 128 tests: unit, contract, integration, e2e
+python -m pytest              # 131 tests: unit, contract, integration, e2e
 make test-unit                # libs + services + ml
 make test-integration         # pipeline + OpenAPI/event contracts
 make test-e2e                 # gateway -> query service with real JWT
@@ -94,7 +94,7 @@ services/
   query-service/      hybrid retrieval, graph expansion, citations, answers
   ingestion-worker/   EDGAR -> parse -> chunk -> embed -> store
   graph-builder/      entity/relation extraction with provenance
-  ml-inference/       embedding service (sentence-transformers / deterministic)
+  ml-inference/       embedding + risk/sentiment tagging (sentence-transformers / deterministic)
   mcp-server/         MCP JSON-RPC + REST tool server for agents
   control-plane/      Django tenancy, auth, billing, audit, feedback
 ml/                   datasets, training, evaluation, registry, monitoring
@@ -111,7 +111,7 @@ docs/                 architecture, ADRs, runbooks, security, API
 
 - Architecture: `docs/architecture/overview.md`, `data-flow.md`,
   `retrieval-and-evaluation.md`, `graph-extraction.md`, `deployment.md`
-- Decisions: `docs/adr/` (12 ADRs)
+- Decisions: `docs/adr/` (14 ADRs)
 - Operations: `docs/runbooks/` (ingestion failure/DLQ, reindex, model rollback,
   incident response, disaster recovery) and `docs/operations/slos.md`
 - Security: `docs/security/threat-model.md`, `data-handling.md`

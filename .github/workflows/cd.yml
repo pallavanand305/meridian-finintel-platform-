@@ -74,5 +74,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add infra/k8s/overlays/dev/kustomization.yaml
-          git commit -m "deploy(dev): ${GITHUB_SHA}" || echo "no changes"
+          git commit -m "deploy(dev): ${GITHUB_SHA} [skip ci]" || echo "no changes"
           git push
