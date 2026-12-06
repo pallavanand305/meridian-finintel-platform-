@@ -73,7 +73,7 @@ class RiskClassifier:
 
     def predict(self, text: str) -> str:
         probs = self.predict_proba(text)
-        return max(probs, key=probs.get)
+        return max(probs, key=lambda label: probs[label])
 
     def to_dict(self) -> dict:
         return {

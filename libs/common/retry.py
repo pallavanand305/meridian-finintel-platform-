@@ -39,7 +39,10 @@ async def retry_async(
             with attempt:
                 return await fn()
     except RetryError as exc:  # pragma: no cover - reraise=True makes this rare
-        raise exc.last_attempt.exception() from exc
+        last_error = exc.last_attempt.exception()
+        if last_error is not None:
+            raise last_error from exc
+        raise RuntimeError("retry_async failed without an exception") from exc
     raise RuntimeError("retry_async exhausted without returning")  # pragma: no cover
 
 

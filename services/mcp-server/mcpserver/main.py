@@ -163,6 +163,7 @@ async def rpc(
     x_tenant_id: str | None = Header(default=None),
 ) -> Any:
     tenant = x_tenant_id or settings.default_tenant_id
+    result: dict[str, Any]
     if request.method == "initialize":
         result = {
             "protocolVersion": "2024-11-05",

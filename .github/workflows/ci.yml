@@ -29,7 +29,6 @@ jobs:
         run: ruff format --check libs services ml tests scripts
       - name: Typecheck
         run: mypy libs services
-        continue-on-error: true
       - name: Tests
         run: python -m pytest -q
       - name: Evaluation report

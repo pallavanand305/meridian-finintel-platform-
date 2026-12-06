@@ -32,7 +32,7 @@ test: ## Unit + integration tests
 	$(PY) -m pytest
 
 test-unit: ## Unit tests only
-	$(PY) -m pytest libs/tests services ml/tests
+	$(PY) -m pytest libs/tests services tests/ml
 
 test-integration: ## Integration + contract tests
 	$(PY) -m pytest tests/integration tests/contract
@@ -79,7 +79,7 @@ dlq-replay: ## Replay dead-letter queue (scripts/replay_dlq.py)
 	$(PY) scripts/replay_dlq.py
 
 secret-scan: ## gitleaks scan (must be installed)
-	gitleaks detect --source . --no-git -v || true
+	gitleaks detect --source . --redact -v --exit-code 2
 
 clean: ## Remove caches
 	find . -type d -name __pycache__ -prune -exec rm -rf {} + 2>/dev/null || true

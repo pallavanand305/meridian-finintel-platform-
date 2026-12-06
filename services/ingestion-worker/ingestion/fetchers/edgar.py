@@ -161,6 +161,8 @@ class EdgarClient:
 
     # --------------------------------------------------------------- download
     async def download_document(self, filing: FilingSummary) -> bytes:
+        if not filing.source_url:
+            raise EdgarError(f"filing {filing.accession} has no source URL")
         resp = await self._get(filing.source_url)
         return resp.content
 

@@ -88,6 +88,7 @@ class Settings(BaseSettings):
     mlflow_tracking_uri: str = "http://localhost:5000"
     model_name: str = "finbert-risk-tagger"
     model_stage: str = "Production"
+    risk_model_path: str = "artifacts/registry/risk_classifier.json"
     embedding_dim: int = 384
     embedding_model: str = "BAAI/bge-small-en-v1.5"
     max_embed_batch: int = 64

@@ -264,7 +264,7 @@ class QdrantVectorStore:
         if not tenant_id:
             raise ValueError("tenant_id is required for search")
         client = self._client_or_create()
-        must = [qm.FieldCondition(key="tenant_id", match=qm.MatchValue(value=tenant_id))]
+        must: list[Any] = [qm.FieldCondition(key="tenant_id", match=qm.MatchValue(value=tenant_id))]
         if filters:
             if filters.company_ciks:
                 must.append(

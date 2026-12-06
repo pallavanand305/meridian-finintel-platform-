@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 import os
 
 from django.conf import settings
@@ -32,6 +33,7 @@ from libs.security.auth import generate_api_key
 from libs.security.rbac import Permission, has_permission, require_permission
 
 User = get_user_model()
+logger = logging.getLogger(__name__)
 
 
 def membership_or_deny(request) -> Membership:
@@ -272,7 +274,7 @@ class IngestionJobListCreateView(APIView):
         try:
             import httpx
 
-            httpx.post(
+            response = httpx.post(
                 f"{url.rstrip('/')}/v1/ingest",
                 json={
                     "ticker": job.ticker or None,
@@ -282,8 +284,19 @@ class IngestionJobListCreateView(APIView):
                 headers={"X-Tenant-Id": str(job.tenant_id)},
                 timeout=3.0,
             )
-        except Exception:  # noqa: BLE001 - job remains queued for replay
-            pass
+            response.raise_for_status()
+            job.status = "running"
+            job.save(update_fields=["status", "updated_at"])
+        except Exception as exc:  # noqa: BLE001 - record failure, keep job for replay
+            logger.warning(
+                "ingestion_forward_failed job=%s tenant=%s error=%s",
+                job.id,
+                job.tenant_id,
+                exc,
+            )
+            job.status = "failed"
+            job.result = {"error": str(exc)[:500]}
+            job.save(update_fields=["status", "result", "updated_at"])
 
 
 class FeedbackCreateView(APIView):

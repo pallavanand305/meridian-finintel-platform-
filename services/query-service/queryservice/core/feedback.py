@@ -17,7 +17,7 @@ class InMemoryFeedbackRepository:
         self._records.append(stored)
         return stored
 
-    async def list(self, tenant_id: str) -> list[FeedbackRecord]:
+    async def list_for_tenant(self, tenant_id: str) -> list[FeedbackRecord]:
         return [r for r in self._records if r.tenant_id == tenant_id]
 
     async def count(self, tenant_id: str) -> int:

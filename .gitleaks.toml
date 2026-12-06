@@ -3,26 +3,14 @@ title = "Meridian FinIntel gitleaks config"
 [extend]
 useDefault = true
 
-[[rules]]
-id = "meridian-mock-allowlist"
-description = "Allow documented mock credentials used only for local development"
-regex = '''(?i)mock'''
-paths = [
-  '''^\.env\.example$''',
-  '''^infra/terraform/.*\.tfvars\.example$''',
-]
-
-[[rules]]
-id = "azure-client-secret"
-description = "Azure client secret"
-regex = '''(?i)azure[_-]?client[_-]?secret\s*[:=]\s*['"]?[A-Za-z0-9_~.\-]{20,}'''
-allowlist = { regexes = ['''(?i)mock'''] }
-
+# Documented mock/placeholder credentials live only in example files and docs.
+# Real .env inputs are git-ignored; nothing real belongs in the repo.
 [allowlist]
-description = "Global allowlist for example files and known mock placeholders"
+description = "Allow example files and known mock placeholders"
 paths = [
   '''\.env\.example$''',
   '''.*\.example$''',
+  '''.*\.tfvars\.example$''',
   '''README\.md$''',
   '''docs/.*\.md$''',
 ]
@@ -30,4 +18,5 @@ regexes = [
   '''(?i)mock''',
   '''(?i)example\.com''',
   '''(?i)change-me''',
+  '''(?i)placeholder''',
 ]

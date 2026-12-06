@@ -45,6 +45,7 @@ TEMPLATES = [
     }
 ]
 
+DATABASES: dict[str, dict[str, object]]
 if os.environ.get("ENVIRONMENT") == "test" or os.environ.get("CONTROLPLANE_DB") == "sqlite":
     DATABASES = {
         "default": {
