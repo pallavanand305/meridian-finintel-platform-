@@ -1,0 +1,77 @@
+{
+  "params": {
+    "seed": 7,
+    "train_size": 90,
+    "test_size": 30,
+    "model": "hashed-logreg"
+  },
+  "classifier": {
+    "macro_f1": 1.0,
+    "confusion": {
+      "low": {
+        "low": 10,
+        "medium": 0,
+        "high": 0
+      },
+      "medium": {
+        "low": 0,
+        "medium": 8,
+        "high": 0
+      },
+      "high": {
+        "low": 0,
+        "medium": 0,
+        "high": 12
+      }
+    }
+  },
+  "grounding": {
+    "citation_precision": 1.0,
+    "answer_rate": 1.0,
+    "insufficient_count": 0,
+    "cases": 3,
+    "citations": 8
+  },
+  "injection": {
+    "injection_detection": 1.0,
+    "injection_false_positive": 0.0,
+    "injection_sanitization": 1.0,
+    "cases": 12
+  },
+  "metrics": {
+    "macro_f1": 1.0,
+    "citation_precision": 1.0,
+    "injection_detection": 1.0,
+    "injection_false_positive": 0.0,
+    "eval_cases": 45,
+    "answer_rate": 1.0
+  },
+  "gates": {
+    "passed": true,
+    "checks": {
+      "macro_f1": {
+        "value": 1.0,
+        "threshold": 0.75,
+        "passed": true
+      },
+      "citation_precision": {
+        "value": 1.0,
+        "threshold": 0.9,
+        "passed": true
+      },
+      "injection_detection": {
+        "value": 1.0,
+        "threshold": 0.9,
+        "passed": true
+      },
+      "eval_cases": {
+        "value": 45,
+        "threshold": 20,
+        "passed": true
+      }
+    },
+    "reasons": []
+  },
+  "registry": null,
+  "mlflow_run_id": null
+}

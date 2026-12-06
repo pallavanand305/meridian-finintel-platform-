@@ -1,0 +1,28 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: meridian
+  namespace: argocd
+spec:
+  description: Meridian FinIntel platform
+  sourceRepos:
+    - https://github.com/pallavanand305/meridian-finintel-platform.git
+  destinations:
+    - namespace: meridian
+      server: https://kubernetes.default.svc
+    - namespace: observability
+      server: https://kubernetes.default.svc
+    - namespace: argocd
+      server: https://kubernetes.default.svc
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace
+  namespaceResourceBlacklist:
+    - group: ""
+      kind: ResourceQuota
+  roles:
+    - name: platform-admin
+      policies:
+        - p, proj:meridian:platform-admin, applications, *, meridian/*, allow
+      groups:
+        - meridian:platform-admins

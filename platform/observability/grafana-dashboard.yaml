@@ -1,0 +1,47 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: meridian-dashboard
+  namespace: observability
+  labels:
+    grafana_dashboard: "1"
+data:
+  meridian.json: |
+    {
+      "title": "Meridian FinIntel: API and Quality",
+      "uid": "meridian-main",
+      "schemaVersion": 39,
+      "refresh": "30s",
+      "panels": [
+        {
+          "title": "Request rate",
+          "type": "timeseries",
+          "gridPos": {"h": 8, "w": 8, "x": 0, "y": 0},
+          "targets": [{"expr": "sum by (service) (rate(meridian_http_requests_total[5m]))"}]
+        },
+        {
+          "title": "p95 latency",
+          "type": "timeseries",
+          "gridPos": {"h": 8, "w": 8, "x": 8, "y": 0},
+          "targets": [{"expr": "histogram_quantile(0.95, sum by (le, service) (rate(meridian_http_request_duration_seconds_bucket[5m])))"}]
+        },
+        {
+          "title": "5xx error ratio",
+          "type": "timeseries",
+          "gridPos": {"h": 8, "w": 8, "x": 16, "y": 0},
+          "targets": [{"expr": "sum(rate(meridian_http_requests_total{status=~\"5..\"}[5m])) / clamp_min(sum(rate(meridian_http_requests_total[5m])), 0.001)"}]
+        },
+        {
+          "title": "Insufficient-evidence answers",
+          "type": "timeseries",
+          "gridPos": {"h": 8, "w": 12, "x": 0, "y": 8},
+          "targets": [{"expr": "sum(rate(meridian_insufficient_evidence_total[15m]))"}]
+        },
+        {
+          "title": "Request rate by status",
+          "type": "timeseries",
+          "gridPos": {"h": 8, "w": 12, "x": 12, "y": 8},
+          "targets": [{"expr": "sum by (status) (rate(meridian_http_requests_total[5m]))"}]
+        }
+      ]
+    }

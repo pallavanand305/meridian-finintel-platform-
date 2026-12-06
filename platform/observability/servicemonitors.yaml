@@ -1,0 +1,40 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: meridian-services
+  namespace: observability
+  labels: { release: kube-prometheus-stack }
+spec:
+  namespaceSelector:
+    matchNames: [meridian]
+  selector:
+    matchExpressions:
+      - key: app
+        operator: In
+        values:
+          - api-gateway
+          - query-service
+          - ingestion-worker
+          - ml-inference
+          - graph-builder
+          - mcp-server
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: otel-collector
+  namespace: observability
+  labels: { release: kube-prometheus-stack }
+spec:
+  namespaceSelector:
+    matchNames: [observability]
+  selector:
+    matchLabels: { app: otel-collector }
+  endpoints:
+    - port: metrics
+      path: /metrics
+      interval: 15s

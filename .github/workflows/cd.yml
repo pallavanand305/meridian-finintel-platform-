@@ -1,0 +1,78 @@
+﻿name: cd
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Target overlay
+        required: true
+        default: dev
+        type: choice
+        options: [dev, prod]
+
+permissions:
+  contents: write
+  id-token: write
+
+env:
+  AWS_REGION: ${{ vars.AWS_REGION || 'us-east-1' }}
+  ECR_REGISTRY: ${{ vars.ECR_REGISTRY || '' }}
+
+jobs:
+  build-push:
+    if: ${{ (github.event_name != 'workflow_dispatch' || inputs.environment == 'dev') && vars.ECR_REGISTRY != '' }}
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        service:
+          - api-gateway
+          - query-service
+          - ingestion-worker
+          - control-plane
+          - ml-inference
+          - graph-builder
+          - mcp-server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+      - uses: aws-actions/amazon-ecr-login@v2
+      - uses: docker/setup-buildx-action@v3
+      - name: Build and push ${{ matrix.service }}
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: infra/docker/${{ matrix.service }}.Dockerfile
+          push: true
+          tags: |
+            ${{ env.ECR_REGISTRY }}/meridian/${{ matrix.service }}:${{ github.sha }}
+            ${{ env.ECR_REGISTRY }}/meridian/${{ matrix.service }}:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  update-gitops:
+    if: ${{ needs.build-push.result == 'success' && vars.ECR_REGISTRY != '' }}
+    runs-on: ubuntu-latest
+    needs: build-push
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITOPS_TOKEN || secrets.GITHUB_TOKEN }}
+      - name: Set image tags
+        run: |
+          cd infra/k8s/overlays/dev
+          for svc in api-gateway query-service ingestion-worker control-plane ml-inference graph-builder mcp-server; do
+            kustomize edit set image meridian/$svc=${ECR_REGISTRY}/meridian/$svc:${GITHUB_SHA}
+          done
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add infra/k8s/overlays/dev/kustomization.yaml
+          git commit -m "deploy(dev): ${GITHUB_SHA}" || echo "no changes"
+          git push

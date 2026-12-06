@@ -1,0 +1,88 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "meridian-finintel-platform"
+version = "0.1.0"
+description = "Evidence-backed financial research platform. Not investment advice."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Meridian FinIntel Contributors" }]
+dependencies = [
+  "fastapi>=0.110",
+  "uvicorn[standard]>=0.29",
+  "pydantic>=2.6",
+  "pydantic-settings>=2.2",
+  "httpx>=0.27",
+  "PyJWT>=2.8",
+  "structlog>=23.2",
+  "tenacity>=8.2",
+  "redis>=5.0",
+  "boto3>=1.34",
+  "qdrant-client>=1.7",
+  "neo4j>=5.16",
+  "SQLAlchemy>=2.0",
+  "numpy>=1.26",
+  "lxml>=5.0",
+  "PyPDF2>=3.0",
+  "prometheus-client>=0.20",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=7.4",
+  "pytest-asyncio>=0.21",
+  "pytest-cov>=4.1",
+  "ruff>=0.3",
+  "mypy>=1.8",
+  "django>=5.0",
+  "djangorestframework>=3.14",
+]
+ml = [
+  "mlflow>=2.10",
+  "transformers>=4.36",
+  "sentence-transformers>=2.3",
+  "torch>=2.1",
+]
+aws = ["boto3>=1.34"]
+
+[tool.setuptools]
+packages = { find = { include = ["libs*"] } }
+
+[tool.pytest.ini_options]
+pythonpath = [
+  ".",
+  "services/ingestion-worker",
+  "services/query-service",
+  "services/api-gateway",
+  "services/ml-inference",
+  "services/graph-builder",
+  "services/mcp-server",
+  "services/control-plane",
+]
+testpaths = ["libs/tests", "services", "tests"]
+addopts = "-q --no-header"
+asyncio_mode = "auto"
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = [".venv", "build", "dist"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "C4", "ASYNC"]
+ignore = ["E501", "B008"]
+
+[tool.ruff.lint.per-file-ignores]
+"ml/evaluation/*.py" = ["E402"]
+"tests/e2e/*.py" = ["E402"]
+"tests/integration/*.py" = ["E402"]
+
+[tool.mypy]
+python_version = "3.11"
+ignore_missing_imports = true
+warn_unused_ignores = false
+exclude = ["build", "dist", "ml/training", "(^|/)tests/", "services/.*/tests/"]

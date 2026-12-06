@@ -1,0 +1,14 @@
+FROM python:3.11-slim AS runtime
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 \
+    PYTHONPATH=/app:/app/services/graph-builder
+WORKDIR /app
+COPY pyproject.toml README.md ./
+COPY libs ./libs
+COPY services/graph-builder ./services/graph-builder
+RUN pip install -e . \
+    && useradd --create-home --uid 10001 appuser \
+    && chown -R appuser /app
+USER appuser
+EXPOSE 8004
+HEALTHCHECK --interval=30s --timeout=3s CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8004/healthz')"
+CMD ["uvicorn", "graphbuilder.service:app", "--host", "0.0.0.0", "--port", "8004"]

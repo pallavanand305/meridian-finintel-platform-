@@ -1,0 +1,33 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: meridian-config
+  namespace: meridian
+data:
+  ENVIRONMENT: "prod"
+  LOG_LEVEL: "INFO"
+  DEFAULT_TENANT_ID: "00000000-0000-0000-0000-000000000001"
+  CONTROL_PLANE_URL: "http://control-plane.meridian.svc.cluster.local:8000"
+  POSTGRES_HOST: "meridian-prod-postgres.cluster.local"
+  POSTGRES_PORT: "5432"
+  POSTGRES_DB: "meridian"
+  POSTGRES_USER: "meridian"
+  NEO4J_USER: "neo4j"
+  QUERY_SERVICE_URL: "http://query-service.meridian.svc.cluster.local:8001"
+  INGESTION_SERVICE_URL: "http://ingestion-worker.meridian.svc.cluster.local:8002"
+  ML_INFERENCE_URL: "http://ml-inference.meridian.svc.cluster.local:8003"
+  QDRANT_URL: "http://qdrant.meridian.svc.cluster.local:6333"
+  NEO4J_URI: "bolt://neo4j.meridian.svc.cluster.local:7687"
+  QUEUE_BACKEND: "redis"
+  QDRANT_COLLECTION_PREFIX: "finintel"
+  LLM_PROVIDER: "bedrock"
+  LLM_MODEL: "anthropic.claude-3-5-sonnet-20240620-v1:0"
+  MLFLOW_TRACKING_URI: "http://mlflow.meridian.svc.cluster.local:5000"
+  MODEL_NAME: "finbert-risk-tagger"
+  MODEL_STAGE: "Production"
+  OTEL_EXPORTER_OTLP_ENDPOINT: "http://otel-collector.observability.svc.cluster.local:4317"
+  OTEL_SERVICE_NAMESPACE: "meridian"
+  TRACING_ENABLED: "true"
+  GATEWAY_RATE_LIMIT_PER_MINUTE: "120"
+  MIN_RETRIEVAL_SCORE: "0.15"
+  PROMPT_VERSION: "v1"

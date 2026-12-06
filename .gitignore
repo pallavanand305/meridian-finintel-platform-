@@ -1,0 +1,39 @@
+# Secrets - never commit real credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+terraform.tfstate
+terraform.tfstate.*
+*.tfvars
+!*.tfvars.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+coverage.xml
+
+# Data / artifacts
+data/
+ml/datasets/raw/
+ml/registry/artifacts/
+*.sqlite3
+db.sqlite3
+mlruns/
+.dvc/cache/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+*.swp

@@ -1,0 +1,63 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: meridian-alerts
+  namespace: observability
+  labels: { release: kube-prometheus-stack }
+spec:
+  groups:
+    - name: meridian.api
+      rules:
+        - alert: MeridianHighErrorRate
+          expr: |
+            sum(rate(meridian_http_requests_total{status=~"5.."}[5m]))
+            /
+            clamp_min(sum(rate(meridian_http_requests_total[5m])), 0.001) > 0.02
+          for: 10m
+          labels: { severity: critical, team: platform }
+          annotations:
+            summary: "API 5xx error rate above 2%"
+            runbook_url: "docs/runbooks/incident-response.md"
+        - alert: MeridianHighLatency
+          expr: |
+            histogram_quantile(0.95,
+              sum by (le) (rate(meridian_http_request_duration_seconds_bucket[5m]))) > 2
+          for: 10m
+          labels: { severity: warning, team: platform }
+          annotations:
+            summary: "p95 latency above 2s"
+            runbook_url: "docs/runbooks/incident-response.md"
+        - alert: MeridianInsufficientEvidenceSpike
+          expr: |
+            sum(rate(meridian_insufficient_evidence_total[15m]))
+            /
+            clamp_min(sum(rate(meridian_http_requests_total{path="/v1/query"}[15m])), 0.001) > 0.4
+          for: 20m
+          labels: { severity: warning, team: ml }
+          annotations:
+            summary: "More than 40% of answers are insufficient evidence"
+            runbook_url: "docs/runbooks/model-rollback.md"
+        - alert: MeridianIngestionFailing
+          expr: |
+            sum(rate(meridian_http_requests_total{service="ingestion-worker",status=~"5.."}[10m])) > 0.05
+          for: 15m
+          labels: { severity: critical, team: data }
+          annotations:
+            summary: "Ingestion worker is returning 5xx"
+            runbook_url: "docs/runbooks/ingestion-failure.md"
+    - name: meridian.platform
+      rules:
+        - alert: MeridianTargetDown
+          expr: up{job=~".*meridian.*"} == 0
+          for: 5m
+          labels: { severity: critical, team: platform }
+          annotations:
+            summary: "A Meridian target is down"
+            runbook_url: "docs/runbooks/incident-response.md"
+        - alert: MeridianPodCrashLooping
+          expr: rate(kube_pod_container_status_restarts_total{namespace="meridian"}[15m]) > 0
+          for: 15m
+          labels: { severity: warning, team: platform }
+          annotations:
+            summary: "Pod restarting in meridian namespace"
+            runbook_url: "docs/runbooks/incident-response.md"

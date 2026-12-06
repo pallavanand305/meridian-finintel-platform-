@@ -1,0 +1,39 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: meridian
+resources:
+  - ../../base
+patches:
+  - target: { kind: Deployment, name: api-gateway }
+    patch: |-
+      - op: replace
+        path: /spec/replicas
+        value: 1
+  - target: { kind: Deployment, name: query-service }
+    patch: |-
+      - op: replace
+        path: /spec/replicas
+        value: 1
+  - target: { kind: Ingress, name: meridian-api }
+    patch: |-
+      - op: replace
+        path: /spec/rules/0/host
+        value: api.dev.meridian.example.com
+      - op: replace
+        path: /spec/tls/0/hosts/0
+        value: api.dev.meridian.example.com
+images:
+  - name: meridian/api-gateway
+    newTag: dev
+  - name: meridian/query-service
+    newTag: dev
+  - name: meridian/ingestion-worker
+    newTag: dev
+  - name: meridian/control-plane
+    newTag: dev
+  - name: meridian/ml-inference
+    newTag: dev
+  - name: meridian/graph-builder
+    newTag: dev
+  - name: meridian/mcp-server
+    newTag: dev
