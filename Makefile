@@ -3,7 +3,7 @@ COMPOSE := docker compose
 PY := python
 
 .PHONY: help up down logs ps restart build test test-unit test-integration test-e2e coverage lint fmt typecheck \
-        ingest query evaluate evaluate-retrieval migrate seed clean dlq-replay secret-scan
+        ingest query evaluate evaluate-retrieval migrate seed clean dlq-replay secret-scan sast
 
 help:
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-20s\033[0m %s\n", $$1, $$2}'
@@ -80,6 +80,9 @@ dlq-replay: ## Replay dead-letter queue (scripts/replay_dlq.py)
 
 secret-scan: ## gitleaks scan (must be installed)
 	gitleaks detect --source . --redact -v --exit-code 2
+
+sast: ## Bandit static application security scan
+	bandit -r libs services ml -ll
 
 clean: ## Remove caches
 	find . -type d -name __pycache__ -prune -exec rm -rf {} + 2>/dev/null || true

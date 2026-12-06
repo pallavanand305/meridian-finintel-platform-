@@ -6,6 +6,8 @@ metadata:
 data:
   ENVIRONMENT: "prod"
   LOG_LEVEL: "INFO"
+  ALLOWED_HOSTS: "api.meridian.example.com,api.dev.meridian.example.com,control-plane.meridian.svc.cluster.local,localhost"
+  CSRF_TRUSTED_ORIGINS: "https://api.meridian.example.com,https://api.dev.meridian.example.com"
   DEFAULT_TENANT_ID: "00000000-0000-0000-0000-000000000001"
   CONTROL_PLANE_URL: "http://control-plane.meridian.svc.cluster.local:8000"
   POSTGRES_HOST: "meridian-prod-postgres.cluster.local"

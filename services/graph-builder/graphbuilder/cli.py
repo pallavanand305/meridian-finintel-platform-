@@ -28,7 +28,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "serve":
         import uvicorn
 
-        uvicorn.run("graphbuilder.service:app", host="0.0.0.0", port=8004)
+        uvicorn.run("graphbuilder.service:app", host="0.0.0.0", port=8004)  # nosec B104
         return 0
     return asyncio.run(_rebuild(args.tenant))
 

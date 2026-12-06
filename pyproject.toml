@@ -39,6 +39,7 @@ dev = [
   "mypy>=1.8",
   "django>=5.0",
   "djangorestframework>=3.14",
+  "bandit>=1.7",
 ]
 ml = [
   "mlflow>=2.10",

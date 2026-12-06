@@ -9,11 +9,27 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
+from django.core.exceptions import ImproperlyConfigured
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SECRET_KEY = os.environ.get("SECRET_KEY", "mock-dev-secret-change-me")
-DEBUG = os.environ.get("ENVIRONMENT", "local") in {"local", "test"}
-ALLOWED_HOSTS = ["*"] if DEBUG else os.environ.get("ALLOWED_HOSTS", "*").split(",")
+ENVIRONMENT = os.environ.get("ENVIRONMENT", "local")
+DEBUG = ENVIRONMENT in {"local", "test"}
+
+_INSECURE_SECRETS = {"", "mock", "mock-dev-secret-change-me", "changeme", "change-me"}
+SECRET_KEY = os.environ.get("SECRET_KEY", "")
+if not SECRET_KEY and DEBUG:
+    SECRET_KEY = "mock-dev-secret-change-me"
+if not SECRET_KEY or (not DEBUG and SECRET_KEY in _INSECURE_SECRETS):
+    raise ImproperlyConfigured("SECRET_KEY must be set to a non-default value outside local/test")
+
+if DEBUG:
+    ALLOWED_HOSTS = ["*"]
+else:
+    _hosts = os.environ.get("ALLOWED_HOSTS", "")
+    if not _hosts:
+        raise ImproperlyConfigured("ALLOWED_HOSTS must be set outside local/test")
+    ALLOWED_HOSTS = [host.strip() for host in _hosts.split(",") if host.strip()]
 
 INSTALLED_APPS = [
     "django.contrib.auth",
@@ -102,3 +118,22 @@ LOGGING = {
     "handlers": {"console": {"class": "logging.StreamHandler", "formatter": "json"}},
     "root": {"handlers": ["console"], "level": os.environ.get("LOG_LEVEL", "INFO")},
 }
+
+# Production transport/security hardening (TLS terminated at the ingress).
+if not DEBUG:
+    SECURE_SSL_REDIRECT = os.environ.get("SECURE_SSL_REDIRECT", "true").lower() in {
+        "1",
+        "true",
+        "yes",
+    }
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = int(os.environ.get("SECURE_HSTS_SECONDS", "31536000"))
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+    SECURE_HSTS_PRELOAD = True
+    SECURE_CONTENT_TYPE_NOSNIFF = True
+    SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
+    X_FRAME_OPTIONS = "DENY"
+    _origins = os.environ.get("CSRF_TRUSTED_ORIGINS", "")
+    CSRF_TRUSTED_ORIGINS = [origin.strip() for origin in _origins.split(",") if origin.strip()]

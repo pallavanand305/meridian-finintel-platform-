@@ -68,7 +68,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "serve":
         import uvicorn
 
-        uvicorn.run("ingestion.service:app", host="0.0.0.0", port=8002)
+        uvicorn.run("ingestion.service:app", host="0.0.0.0", port=8002)  # nosec B104
         return 0
     return asyncio.run(_run_ingest(args))
 

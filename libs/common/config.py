@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from functools import lru_cache
 
-from pydantic import Field
+from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -129,6 +129,17 @@ class Settings(BaseSettings):
             f"postgresql+psycopg://{self.postgres_user}:{self.postgres_password}"
             f"@{self.postgres_host}:{self.postgres_port}/{self.postgres_db}"
         )
+
+    @model_validator(mode="after")
+    def _enforce_production_secrets(self) -> Settings:
+        """Fail fast if a production deployment is running on mock credentials."""
+        if self.environment.lower() in {"prod", "production"}:
+            insecure = {"", "mock", "mock-dev-secret-change-me", "changeme", "change-me"}
+            if self.secret_key in insecure:
+                raise ValueError("SECRET_KEY must be set to a strong value in production")
+            if self.postgres_password in insecure:
+                raise ValueError("POSTGRES_PASSWORD must be set in production")
+        return self
 
 
 @lru_cache
