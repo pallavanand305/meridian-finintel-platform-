@@ -50,7 +50,7 @@ module "eks" {
   cluster_version = var.cluster_version
 
   cluster_endpoint_public_access       = true
-  cluster_endpoint_public_access_cidrs = ["0.0.0.0/0"]
+  cluster_endpoint_public_access_cidrs = var.eks_public_access_cidrs
   enable_irsa                          = true
   enable_cluster_creator_admin_permissions = true
 

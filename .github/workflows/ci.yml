@@ -22,7 +22,8 @@ jobs:
       - name: Install
         run: |
           python -m pip install --upgrade pip
-          pip install -e ".[dev]"
+          pip install -r requirements-dev.lock
+          pip install --no-deps -e .
       - name: Lint
         run: ruff check libs services ml tests scripts
       - name: Format check
@@ -30,7 +31,7 @@ jobs:
       - name: Typecheck
         run: mypy libs services
       - name: Tests
-        run: python -m pytest -q
+        run: python -m pytest -q --cov=libs --cov-report=term-missing --cov-fail-under=80
       - name: Evaluation report
         run: python -m ml.training.train --report artifacts/evaluation/report.json
       - uses: actions/upload-artifact@v4

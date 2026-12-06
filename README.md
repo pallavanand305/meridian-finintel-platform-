@@ -1,5 +1,11 @@
 ﻿# Meridian FinIntel
 
+[![CI](https://github.com/YOUR_ORG/meridian-finintel-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/YOUR_ORG/meridian-finintel-platform/actions/workflows/ci.yml)
+[![Security](https://github.com/YOUR_ORG/meridian-finintel-platform/actions/workflows/security.yml/badge.svg)](https://github.com/YOUR_ORG/meridian-finintel-platform/actions/workflows/security.yml)
+[![ML Gates](https://github.com/YOUR_ORG/meridian-finintel-platform/actions/workflows/ml-gates.yml/badge.svg)](https://github.com/YOUR_ORG/meridian-finintel-platform/actions/workflows/ml-gates.yml)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
+
 Meridian FinIntel is an open-core, evidence-backed financial research platform: ingest real SEC EDGAR filings, build a tenant-scoped vector+graph index, and answer analyst questions with verifiable citations or an explicit "insufficient evidence" refusal (never investment advice).
 
 A production-shaped, multi-tenant RAG system for SEC filings (10-K/10-Q/8-K) with grounded answers, hybrid retrieval, knowledge graph, MLOps gates, and deployable cloud/observability scaffolding.
@@ -72,6 +78,14 @@ event envelopes and required OpenAPI operations/fields; integration tests exerci
 parse -> chunk -> embed -> retrieve -> cite; e2e tests run the real gateway and query
 ASGI apps together.
 
+## Reproducible dependencies
+
+Runtime and test dependencies are pinned with SHA-256 hashes in
+`requirements*.lock` (base, `controlplane`, `ml`, `dev`), generated with
+`make lock` (uv). Docker images and CI install from these locks, then install
+the project editable with `--no-deps`, so builds are reproducible and
+tamper-evident.
+
 ## Evaluation results (offline, deterministic baselines)
 
 | Area | Metric | Result |
@@ -89,6 +103,7 @@ claim production model quality. See `docs/architecture/retrieval-and-evaluation.
 
 ```
 libs/                 shared config, schemas, storage protocols, security, metrics
+requirements*.lock    hashed Python dependency locks (regenerate with `make lock`)
 services/
   api-gateway/        edge auth, quotas, rate limits, routing
   query-service/      hybrid retrieval, graph expansion, citations, answers
@@ -113,9 +128,9 @@ docs/                 architecture, ADRs, runbooks, security, API
   `retrieval-and-evaluation.md`, `graph-extraction.md`, `deployment.md`
 - Decisions: `docs/adr/` (14 ADRs)
 - Operations: `docs/runbooks/` (ingestion failure/DLQ, reindex, model rollback,
-  incident response, disaster recovery) and `docs/operations/slos.md`
+  incident response, disaster recovery, credential rotation) and `docs/operations/slos.md`
 - Security: `docs/security/threat-model.md`, `data-handling.md`
-- API: `docs/api/examples.md`
+- API: `docs/api/openapi.md` (full endpoint reference), `docs/api/examples.md`
 
 ## Security and compliance posture
 
@@ -138,7 +153,28 @@ scanning in CI. See the threat model for residual risks.
 
 Core is Apache-2.0. Enterprise extensions live in ee/ (SSO/OIDC+SAML, advanced RBAC/audit retention, higher limits).
 
+## CD setup (GitHub Actions)
+
+The `cd` workflow builds and pushes images to ECR, then updates the GitOps overlay.
+It activates automatically once you configure these repository-level settings:
+
+| Setting | Type | Value |
+|---|---|---|
+| `ECR_REGISTRY` | Variable (`vars.*`) | Your ECR registry hostname, e.g. `123456789012.dkr.ecr.us-east-1.amazonaws.com` |
+| `AWS_DEPLOY_ROLE_ARN` | Secret (`secrets.*`) | ARN of an IAM role with ECR push + Secrets Manager read permissions |
+| `AWS_REGION` | Variable (optional) | Defaults to `us-east-1` |
+| `GITOPS_TOKEN` | Secret (optional) | GitHub PAT for the GitOps commit; falls back to `GITHUB_TOKEN` |
+
+Configure via **GitHub → Settings → Secrets and variables → Actions**.
+
+Once set, every push to `main` will build all 7 Docker images, push them to ECR,
+and update `infra/k8s/overlays/dev/kustomization.yaml` with the new SHA tag.
+Argo CD picks up the change and rolls out automatically.
+
+> Replace `api.meridian.example.com` and `api.dev.meridian.example.com` with your
+> real domain in `infra/k8s/base/ingress.yaml`, `infra/k8s/base/configmap.yaml`,
+> and both `infra/terraform/environments/*.tfvars` before deploying.
+
 ## License
 
-Apache-2.0. See LICENSE.
-
+Apache-2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).

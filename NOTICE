@@ -1,0 +1,51 @@
+Meridian FinIntel Platform
+Copyright 2026 Meridian FinIntel Contributors
+
+This product is licensed under the Apache License, Version 2.0.
+You may obtain a copy of the License at:
+
+    https://www.apache.org/licenses/LICENSE-2.0
+
+---
+
+This product includes software developed by third parties.
+Key dependencies and their licenses are listed below.
+Full license texts are available in the respective package distributions.
+
+| Package              | License          |
+|----------------------|------------------|
+| FastAPI              | MIT              |
+| Pydantic             | MIT              |
+| pydantic-settings    | MIT              |
+| Uvicorn              | BSD-3-Clause     |
+| Django               | BSD-3-Clause     |
+| Django REST framework| BSD-2-Clause     |
+| PyJWT                | MIT              |
+| structlog            | Apache-2.0       |
+| httpx                | BSD-3-Clause     |
+| SQLAlchemy           | MIT              |
+| redis-py             | MIT              |
+| boto3 / botocore     | Apache-2.0       |
+| qdrant-client        | Apache-2.0       |
+| neo4j-python-driver  | Apache-2.0       |
+| numpy                | BSD-3-Clause     |
+| lxml                 | BSD-3-Clause     |
+| PyPDF2               | BSD-3-Clause     |
+| tenacity             | Apache-2.0       |
+| prometheus-client    | Apache-2.0       |
+| opentelemetry-*      | Apache-2.0       |
+| sentence-transformers| Apache-2.0       |
+| transformers         | Apache-2.0       |
+| torch                | BSD-3-Clause     |
+| mlflow               | Apache-2.0       |
+| gunicorn             | MIT              |
+| ruff                 | MIT              |
+| mypy                 | MIT              |
+| pytest               | MIT              |
+| bandit               | Apache-2.0       |
+
+The SEC EDGAR data ingested by this platform is in the public domain
+per 17 C.F.R. § 232.101. Use must comply with SEC EDGAR access policies
+and fair-access rules (https://www.sec.gov/developer).
+
+This software is NOT investment advice. See README.md disclaimer.

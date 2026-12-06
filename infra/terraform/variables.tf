@@ -73,3 +73,14 @@ variable "kube_prometheus_chart_version" {
   type    = string
   default = "58.4.0"
 }
+
+variable "eks_public_access_cidrs" {
+  type        = list(string)
+  description = <<-EOT
+    CIDRs allowed to reach the EKS API server public endpoint.
+    Default is open (0.0.0.0/0) for compatibility; production deployments MUST
+    restrict this to known corporate/VPN CIDR ranges.
+    Example: ["203.0.113.0/24", "198.51.100.0/24"]
+  EOT
+  default = ["0.0.0.0/0"]
+}

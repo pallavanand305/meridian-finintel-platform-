@@ -2,10 +2,11 @@ FROM python:3.11-slim AS runtime
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 \
     PYTHONPATH=/app:/app/services/query-service
 WORKDIR /app
-COPY pyproject.toml README.md ./
+COPY pyproject.toml README.md requirements.lock ./
 COPY libs ./libs
 COPY services/query-service ./services/query-service
-RUN pip install -e . \
+RUN pip install -r requirements.lock \
+    && pip install --no-deps -e . \
     && useradd --create-home --uid 10001 appuser \
     && chown -R appuser /app
 USER appuser

@@ -21,6 +21,8 @@ python -m pytest
   review from an owner.
 - Model changes must pass `ml-gates` before promotion.
 - Keep event schemas backward compatible; bump `schema_version` for breaking changes.
+- If a secret is ever exposed, follow `docs/runbooks/credential-rotation.md` immediately.
 
-## Commit style
+## Releases
+Run `make changelog` for a reminder, then update `CHANGELOG.md` before tagging.
 Conventional commits (`feat:`, `fix:`, `docs:`, `test:`, `chore:`, `refactor:`).

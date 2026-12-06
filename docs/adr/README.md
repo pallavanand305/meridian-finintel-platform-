@@ -14,5 +14,7 @@
 | 010 | OpenTelemetry, Prometheus SLOs and quality alerts |
 | 011 | Defense-in-depth prompt-injection handling |
 | 012 | MCP tool server and enterprise SSO |
+| 013 | Open-core boundary (Apache-2.0 core, EE extensions) |
+| 014 | Hashed dependency lockfiles for reproducible builds |
 
 Format: Context, Decision, Consequences, Alternatives.

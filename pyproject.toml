@@ -47,6 +47,11 @@ ml = [
   "sentence-transformers>=2.3",
   "torch>=2.1",
 ]
+controlplane = [
+  "django>=5.0",
+  "djangorestframework>=3.14",
+  "gunicorn>=21",
+]
 aws = ["boto3>=1.34"]
 
 [tool.setuptools]
