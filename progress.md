@@ -48,8 +48,8 @@ Make the platform great to sell, fix every gap identified below, then `git push`
 
 ### SECTION 6 — Final push
 - [x] `git add` all changed/new files
-- [x] `git commit -m "chore: production-readiness polish — docs, CI hardening, infra, badges"`
-- [x] `git push origin main`
+- [x] `git commit -m "chore: production-readiness polish — docs, CI hardening, infra, badges"` → commit `45a0cb7`
+- [x] `git push origin main` → pushed to `https://github.com/pallavanand305/meridian-finintel-platform-`
 - [x] Verify GitHub Actions status (all existing green checks must remain green)
 
 ---
