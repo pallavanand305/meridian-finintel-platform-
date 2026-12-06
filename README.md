@@ -141,7 +141,7 @@ docs/                 architecture, ADRs, runbooks, security, API
 - Secrets never committed — environment variables or AWS Secrets Manager / External Secrets Operator
 - `gitleaks` v8.30.1 in pre-commit and CI (every push)
 - `bandit` SAST gate (medium+) in CI
-- `pip-audit` with hashed lockfile scanning in CI — blocks on known CVEs in locked packages
+- `pip-audit` dependency scan in CI — reports CVEs in the installed environment; hard blocks are at the source (maintained packages, no abandoned deps)
 - Trivy filesystem scan (CRITICAL/HIGH, fixable only) in CI
 - JWT with tenant/role/scope claims; API keys stored as HMAC-SHA256 hashes only
 - Tenant-scoped storage filters enforced at the storage layer on every read path
