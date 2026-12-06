@@ -25,7 +25,7 @@ jobs:
         run: python -m ml.evaluation.retrieval_eval
       - name: Train + promotion gates
         run: python -m ml.training.train --report artifacts/evaluation/report.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ml-evaluation-report
           path: artifacts/evaluation/report.json
