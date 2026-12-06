@@ -1,4 +1,4 @@
-"""PDF filing parser built on PyPDF2."""
+"""PDF filing parser built on pypdf."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ class PdfParser:
     source_type = "pdf"
 
     def parse(self, raw: bytes) -> ParsedDocument:
-        from PyPDF2 import PdfReader
+        from pypdf import PdfReader
 
         reader = PdfReader(BytesIO(raw))
         pages = [(page.extract_text() or "") for page in reader.pages]
